@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Voice AI Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; text-align: center; }
+    button { font-size: 1.2em; padding: 10px 20px; margin-top: 20px; }
+    #response { margin-top: 30px; font-size: 1.2em; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>🎤 Voice AI Assistant</h1>
+  <button onclick="startListening()">Talk to Assistant</button>
+  <div id="response"></div>
+
+  <script>
+    const startListening = () => {
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      recognition.start();
+
+      recognition.onresult = function(event) {
+        const text = event.results[0][0].transcript;
+        document.getElementById('response').innerText = "You: " + text;
+        sendToServer(text);
+      };
+
+      recognition.onerror = function(event) {
+        alert('Speech recognition error: ' + event.error);
+      };
+    };
+
+    const sendToServer = async (text) => {
+      const res = await fetch('https://your-backend-url.onrender.com/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text })
+      });
+
+      const data = await res.json();
+      if (data.reply) {
+        document.getElementById('response').innerText += "\nAssistant: " + data.reply;
+        speak(data.reply);
+      } else {
+        alert("Error: " + data.error);
+      }
+    };
+
+    const speak = (text) => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      speechSynthesis.speak(utterance);
+    };
+  </script>
+</body>
+</html>
